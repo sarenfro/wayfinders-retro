@@ -39,7 +39,7 @@ app.listen(PORT, () => {
 
 // ... existing app code for routes and middleware ...
 
-/app.get('/feedback-xml', (req, res) => {
+app.get('/feedback-xml', (req, res) => {
   const fs = require('fs');
   const xmlbuilder = require('xmlbuilder');
 
