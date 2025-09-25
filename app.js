@@ -1,17 +1,18 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 const fs = require('fs');
+const xmlbuilder = require('xmlbuilder');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware to parse form data
+// Parse application/x-www-form-urlencoded
 app.use(bodyParser.urlencoded({ extended: false }));
 
-// Serve static files from 'public' folder (your HTML pages)
+// Serve static files from 'public' folder
 app.use(express.static('public'));
 
-// Feedback form submission handler
+// Handle feedback submission
 app.post('/submit-feedback', (req, res) => {
   const feedback = {
     wentWell: req.body.wentWell.trim(),
@@ -20,36 +21,27 @@ app.post('/submit-feedback', (req, res) => {
     timestamp: new Date().toISOString()
   };
 
-  console.log('Received feedback:', feedback); // Logs feedback for troubleshooting
+  console.log('Received feedback:', feedback);
 
-  // Attempt to save feedback to file
   fs.appendFile('feedbacks.jsonl', JSON.stringify(feedback) + '\n', (err) => {
     if (err) {
       console.error('File write error:', err);
       return res.status(500).send('Error saving feedback');
     }
-    res.redirect('/thank-you.html'); // Redirect on success
+    res.redirect('/thank-you.html');
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`App is running on port ${PORT}`);
-});
-
-// ... existing app code for routes and middleware ...
-
+// Export feedbacks as XML limited to last 100 entries
 app.get('/feedback-xml', (req, res) => {
-  const fs = require('fs');
-  const xmlbuilder = require('xmlbuilder');
-
   fs.readFile('feedbacks.jsonl', 'utf8', (err, data) => {
     if (err) {
+      console.error('Error reading feedback file:', err);
       return res.status(500).send('Could not read feedback file');
     }
 
     const lines = data.trim().split('\n');
-    const limit = 100; // Limit to last 100 feedback entries
+    const limit = 100;
     const recentLines = lines.slice(-limit);
 
     const root = xmlbuilder.create('feedbacks');
@@ -62,8 +54,8 @@ app.get('/feedback-xml', (req, res) => {
         feedbackNode.ele('didntGoWell', entry.didntGoWell);
         feedbackNode.ele('suggestions', entry.suggestions);
         feedbackNode.ele('timestamp', entry.timestamp);
-      } catch (e) {
-        console.error('Error parsing line:', e);
+      } catch(e) {
+        console.error('JSON parse error:', e);
       }
     });
 
@@ -73,3 +65,6 @@ app.get('/feedback-xml', (req, res) => {
   });
 });
 
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
