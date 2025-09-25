@@ -39,13 +39,37 @@ app.listen(PORT, () => {
 
 // ... existing app code for routes and middleware ...
 
-// Add this XML export route here
-app.get('/feedback-xml', (req, res) => {
-  // ... XML export logic from Step 1 ...
-});
+/app.get('/feedback-xml', (req, res) => {
+  const fs = require('fs');
+  const xmlbuilder = require('xmlbuilder');
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`App is running on port ${PORT}`);
+  fs.readFile('feedbacks.jsonl', 'utf8', (err, data) => {
+    if (err) {
+      return res.status(500).send('Could not read feedback file');
+    }
+
+    const lines = data.trim().split('\n');
+    const limit = 100; // Limit to last 100 feedback entries
+    const recentLines = lines.slice(-limit);
+
+    const root = xmlbuilder.create('feedbacks');
+
+    recentLines.forEach(line => {
+      try {
+        const entry = JSON.parse(line);
+        const feedbackNode = root.ele('feedback');
+        feedbackNode.ele('wentWell', entry.wentWell);
+        feedbackNode.ele('didntGoWell', entry.didntGoWell);
+        feedbackNode.ele('suggestions', entry.suggestions);
+        feedbackNode.ele('timestamp', entry.timestamp);
+      } catch (e) {
+        console.error('Error parsing line:', e);
+      }
+    });
+
+    const xmlString = root.end({ pretty: true });
+    res.header('Content-Type', 'application/xml');
+    res.send(xmlString);
+  });
 });
 
