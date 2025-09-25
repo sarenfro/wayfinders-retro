@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Retrospective Feedback</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #e0f7fa;
+    margin: 0; padding: 0;
+    display: flex; justify-content: center; align-items: center;
+    height: 100vh;
+  }
+  .container {
+    background: white; padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    width: 90%; max-width: 480px;
+  }
+  h1 {
+    color: #00796b;
+    margin-bottom: 1rem; text-align: center;
+  }
+  label {
+    font-weight: 600;
+    margin-top: 1rem;
+    display: block;
+    color: #004d40;
+  }
+  textarea {
+    width: 100%;
+    min-height: 80px;
+    border-radius: 8px;
+    border: 1px solid #80cbc4;
+    padding: 0.5rem;
+    resize: vertical;
+    font-size: 1rem;
+    font-family: inherit;
+  }
+  button {
+    margin-top: 1.5rem;
+    width: 100%;
+    padding: 0.75rem;
+    background-color: #00796b;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  button:hover {
+    background-color: #004d40;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Retrospective Feedback</h1>
+    <form method="POST" action="/submit-feedback">
+      <label for="wentWell">What went well?</label>
+      <textarea id="wentWell" name="wentWell" placeholder="Share what worked well..." required></textarea>
+
+      <label for="didntGoWell">What didn't go well?</label>
+      <textarea id="didntGoWell" name="didntGoWell" placeholder="Share what didn’t work..." required></textarea>
+
+      <label for="suggestions">Suggestions</label>
+      <textarea id="suggestions" name="suggestions" placeholder="Leave your suggestions..." required></textarea>
+
+      <button type="submit">Submit Feedback</button>
+    </form>
+  </div>
+</body>
+</html>
