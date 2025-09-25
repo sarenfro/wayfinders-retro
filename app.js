@@ -37,3 +37,15 @@ app.listen(PORT, () => {
   console.log(`App is running on port ${PORT}`);
 });
 
+// ... existing app code for routes and middleware ...
+
+// Add this XML export route here
+app.get('/feedback-xml', (req, res) => {
+  // ... XML export logic from Step 1 ...
+});
+
+// Start the server
+app.listen(PORT, () => {
+  console.log(`App is running on port ${PORT}`);
+});
+
